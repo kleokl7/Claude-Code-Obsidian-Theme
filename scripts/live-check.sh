@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
 # live-check.sh — render the test notes (tests/fixtures) in a real Obsidian
-# window and check the behavior that has broken before: scroll-map marker
-# positions and fill, the mobile bar, custom task states under the Tasks
-# plugin, unresolved links, and console errors. Screenshots of every
+# window and check the behavior that has broken before: custom task states
+# under the Tasks plugin, unresolved links, Style Settings defaults, and
+# console errors. Screenshots of every
 # combination land in a folder for a visual pass.
 #
 # It runs in its own vault, test-vault/ at the repo root (git-ignored),
@@ -15,7 +15,7 @@
 # Usage:
 #   ./scripts/live-check.sh               # refresh + deploy, check, screenshot
 #   ./scripts/live-check.sh --no-shots    # checks only (faster)
-#   ./scripts/live-check.sh --no-deploy   # test whatever theme/plugin files
+#   ./scripts/live-check.sh --no-deploy   # test whatever theme files
 #                                         # test-vault/ already has (used to
 #                                         # prove a check catches a bug)
 #   ./scripts/live-check.sh --out DIR     # screenshot folder (default: temp)
@@ -77,16 +77,8 @@ shot() {
 
 # Documented defaults must hold without Style Settings (checked once,
 # before the matrix, which then runs with Style Settings back on)
-CALL="ccCheck.noStyleSettings({note:'Scroll Map Demo.md'})"
+CALL="ccCheck.noStyleSettings({note:'Blocks.md'})"
 report "light/live/desktop without Style Settings" "$(js "$CALL")"
-
-# Progress bar toggled off: the markers keep to the top of the note
-CALL="ccCheck.open({note:'Scroll Map Demo.md', view:'live', scheme:'light'})"
-report "light/live/desktop bar off" "$(js "$CALL")"
-js "ccCheck.setBar(false)" >/dev/null
-report "light/live/desktop bar off" "$(js "ccCheck.measure(['no-bar-map'])")"
-shot "Scroll-Map-Demo-light-live-desktop-bar-off"
-js "ccCheck.setBar(true)" >/dev/null
 
 for PLATFORM in desktop mobile; do
     if [[ $PLATFORM == mobile ]]; then
@@ -97,26 +89,13 @@ for PLATFORM in desktop mobile; do
         for VIEW in live reading; do
             COMBO="$SCHEME/$VIEW/$PLATFORM"
             TAG="$SCHEME-$VIEW-$PLATFORM"
-            for NOTE in "Scroll Map Demo" "Short note" "Tasks" "Links" "Blocks"; do
+            for NOTE in "Claude Code Orange" "Tasks" "Links" "Blocks"; do
                 # Built in a variable: macOS bash 3.2 brace-expands {a, b}
                 # inside "$(... "...")" and would split the call at commas.
                 CALL="ccCheck.open({note:'$NOTE.md', view:'$VIEW', scheme:'$SCHEME'})"
                 report "$COMBO $NOTE" "$(js "$CALL")"
                 SLUG="${NOTE// /-}"
-                MOBILE_CHECK=""
-                [[ $PLATFORM == mobile ]] && MOBILE_CHECK="'mobile-track',"
                 case "$NOTE" in
-                    "Scroll Map Demo")
-                        shot "$SLUG-$TAG-0"
-                        js "ccCheck.scroll(0.5)" >/dev/null
-                        report "$COMBO $NOTE @50%" "$(js "ccCheck.measure([$MOBILE_CHECK 'fill-mid'])")"
-                        shot "$SLUG-$TAG-50"
-                        js "ccCheck.scroll(1)" >/dev/null
-                        report "$COMBO $NOTE @100%" "$(js "ccCheck.measure(['fill-end'])")"
-                        shot "$SLUG-$TAG-100" ;;
-                    "Short note")
-                        report "$COMBO $NOTE" "$(js "ccCheck.measure(['spread'])")"
-                        shot "$SLUG-$TAG" ;;
                     "Tasks")
                         report "$COMBO $NOTE" "$(js "ccCheck.measure(['tasks'])")"
                         shot "$SLUG-$TAG" ;;

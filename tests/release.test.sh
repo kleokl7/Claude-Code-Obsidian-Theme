@@ -60,10 +60,9 @@ N=0
 setup() {
     N=$((N + 1))
     SB="$ROOT/case$N"
-    mkdir -p "$SB/work/scripts" "$SB/work/companion" "$SB/gh"
+    mkdir -p "$SB/work/scripts" "$SB/gh"
     cp "$REPO"/{release.sh,theme.css,manifest.json,versions.json} "$SB/work/"
     cp "$REPO/scripts/check.sh" "$SB/work/scripts/"
-    cp -R "$REPO/companion/claude-scroll-map" "$SB/work/companion/"
     git init -q --bare "$SB/origin.git"
     (
         cd "$SB/work"

@@ -35,6 +35,15 @@ made the note box (`.view-content`) the positioning anchor only while the
 bar was on; it now does so either way, and the plugin's baseline CSS does
 too, for other themes. `live-check.sh` checks it (`no-bar-map`).
 
+Shipped in 1.6.0 (2026-10-13): the scroll progress bar
+and the Claude Scroll Map companion, entirely. The row kept breaking (marker
+spread, fill timing, mobile track, header overlap) and was not worth more
+fixes. Gone with it: the `cc-scroll-progress` Style Settings toggle, the
+`--cc-track-color` / `--cc-dot-fade` tokens, `companion/`,
+`scripts/install-scroll-map.sh`, the scroll-map README images and spec, and
+the marker checks in `live-check.sh`. Also gone: the plugin's fix that kept
+the editor's text still while a sidebar slides (1.5.2).
+
 ---
 
 ## 1. Coverage gaps — styling recipes
@@ -136,7 +145,7 @@ section banners (done 2026-09). In order of value:
 3. **Reduce `!important` on links** only if a real conflict appears (19
    left after the 2026-09 pass, down from 35).
 4. **Keep documenting selector contracts** for fragile integrations
-   (scroll-map classes, Tasks-plugin task DOM, `--table-*` mapping pinned
+   (Tasks-plugin task DOM, `--table-*` mapping pinned
    to the Obsidian version it was inspected against).
 
 ---
@@ -155,7 +164,6 @@ Remaining when distribution becomes a priority:
 | Release notes | always pass real `--notes` to `release.sh` |
 | Issue template | OS, Obsidian version, light/dark, Style Settings on/off, plugins |
 | README badges | latest release + min app version (optional) |
-| Community plugin store | submit Claude Scroll Map only if manual/script install proves insufficient |
 
 The release procedure itself lives in README → *Releasing (maintainers)*
 (release.sh enforces the guards). Roadmap-only additions: update README when

@@ -14,8 +14,8 @@
 #     so async code goes inside an async function.
 #   - app.emulateMobile() reloads the window: globals do not survive, so
 #     toggle it in its own call and wait.
-#   - A window covered by another app stops rendering (frozen scroll
-#     animations, empty reading view, crawling timers): live-check.js
+#   - A window covered by another app stops rendering (empty reading
+#     view, crawling timers): live-check.js
 #     turns background throttling off for the test vault window.
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -98,14 +98,14 @@ copy_plugin() {
 }
 
 # build_test_vault [--no-deploy] — create/refresh the test vault: fixture
-# notes, Tasks + Style Settings (copied from your vaults), theme + companion
+# notes, Tasks + Style Settings (copied from your vaults), theme
 build_test_vault() {
-    mkdir -p "$TEST_VAULT/.obsidian/plugins/claude-scroll-map"
+    mkdir -p "$TEST_VAULT/.obsidian"
     cp "$REPO/tests/fixtures/"*.md "$TEST_VAULT/"
     copy_plugin obsidian-tasks-plugin ||
         echo "! Tasks plugin not found in any .dev-vaults vault — task checks run on stock markup only." >&2
     copy_plugin obsidian-style-settings ||
-        echo "! Style Settings not found in any .dev-vaults vault — the progress bar will be off." >&2
+        echo "! Style Settings not found in any .dev-vaults vault — its options stay at their defaults." >&2
     # Warm code blocks, like the owner's own setup (and the README images)
     local ss="$TEST_VAULT/.obsidian/plugins/obsidian-style-settings/data.json"
     [[ -d "$(dirname "$ss")" && ! -f "$ss" ]] &&
@@ -141,16 +141,14 @@ open_test_vault() {
         sleep 8
     fi
     # Theme + plugins on (idempotent), then one reload for a clean start.
-    tv eval code="(async()=>{const c=app.customCss;await c.readThemes();if(c.theme!=='Claude Code Orange')c.setTheme('Claude Code Orange');await app.plugins.loadManifests();for(const id of ['obsidian-style-settings','obsidian-tasks-plugin','claude-scroll-map']){if(app.plugins.manifests[id]&&!app.plugins.enabledPlugins.has(id))await app.plugins.enablePluginAndSave(id)}if(document.body.classList.contains('is-mobile'))app.emulateMobile(false);setTimeout(()=>location.reload(),300);return 'ok'})()" >/dev/null
+    tv eval code="(async()=>{const c=app.customCss;await c.readThemes();if(c.theme!=='Claude Code Orange')c.setTheme('Claude Code Orange');await app.plugins.loadManifests();for(const id of ['obsidian-style-settings','obsidian-tasks-plugin']){if(app.plugins.manifests[id]&&!app.plugins.enabledPlugins.has(id))await app.plugins.enablePluginAndSave(id)}if(document.body.classList.contains('is-mobile'))app.emulateMobile(false);setTimeout(()=>location.reload(),300);return 'ok'})()" >/dev/null
     sleep 12
     local state
-    state=$(tv eval code="JSON.stringify({ready:app.workspace.layoutReady, css:!!(app.customCss.styleEl&&app.customCss.styleEl.textContent.includes('CLAUDE CODE ORANGE')), bar:document.body.classList.contains('cc-scroll-progress'), map:app.plugins.enabledPlugins.has('claude-scroll-map')})")
-    if [[ "$state" != *'"ready":true'* || "$state" != *'"css":true'* || "$state" != *'"map":true'* ]]; then
+    state=$(tv eval code="JSON.stringify({ready:app.workspace.layoutReady, css:!!(app.customCss.styleEl&&app.customCss.styleEl.textContent.includes('CLAUDE CODE ORANGE'))})")
+    if [[ "$state" != *'"ready":true'* || "$state" != *'"css":true'* ]]; then
         echo "✗ The test vault did not come up cleanly: ${state#=> }" >&2
         echo "  Reload its window (Cmd+R) and run this again." >&2
         return 1
     fi
-    [[ "$state" == *'"bar":true'* ]] ||
-        echo "! Progress bar class missing (Style Settings absent?) — scroll checks will fail." >&2
     return 0
 }

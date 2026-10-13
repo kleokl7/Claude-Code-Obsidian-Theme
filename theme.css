@@ -24,8 +24,7 @@
      6. Quotes      blockquotes, callouts
      7. Lists       tasks, bullets, tables, rules, tags
      8. Chrome      tabs, explorer, inputs, menus, mobile, settings
-     9. Scroll      progress bar + Claude Scroll Map companion
-    10. Motion      prefers-reduced-motion
+     9. Motion      prefers-reduced-motion
    ===================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,300..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap');
@@ -57,9 +56,8 @@
 /* ---------------------------------------------------------------------
    STYLE SETTINGS  (https://github.com/mgmeyers/obsidian-style-settings)
    ---------------------------------------------------------------------
-   Class toggles reach <body> only while Style Settings runs. The three
-   that default to ON — cc-active-line, cc-loud-code, cc-scroll-progress —
-   are written as `body:is(.cc-x, :not(.css-settings-manager))`: on when
+   Class toggles reach <body> only while Style Settings runs. The two
+   that default to ON — cc-active-line and cc-loud-code — are written as `body:is(.cc-x, :not(.css-settings-manager))`: on when
    toggled on, or when Style Settings (which adds .css-settings-manager
    as it loads) is not installed at all. Same specificity as body.cc-x.
    --------------------------------------------------------------------- */
@@ -277,12 +275,6 @@ settings:
         description: Add a very light tint behind the line your cursor is currently on in the editor.
         type: class-toggle
         default: true
-    -
-        id: cc-scroll-progress
-        title: Scroll progress bar
-        description: A thin coral bar across the top of the note (bottom of the screen on mobile) showing how far you've scrolled. Pure CSS — pairs with the Claude Scroll Map companion plugin for clickable heading dots.
-        type: class-toggle
-        default: true
 */
 
 /* =====================================================================
@@ -450,11 +442,6 @@ body {
     --cc-active-line-bg: color-mix(in srgb, var(--cc-accent) 5%, transparent);
     --cc-tooltip-bg:  #2a2825;              /* warm near-black under white text */
 
-    /* Scroll-map: on cream an opacity fade washes toward beige, so light
-       mode keeps more coral, and the unread track needs a darker line. */
-    --cc-dot-fade:    0.6;
-    --cc-track-color: #d9d3c4;
-
     --background-modifier-border-hover: #dcd8cc;
     --background-modifier-form-field:   #fffdf7;
     --text-on-accent:    #fffaf5;
@@ -515,10 +502,6 @@ body {
     --cc-selection:      color-mix(in srgb, var(--cc-accent) 26%, transparent);
     --cc-active-line-bg: color-mix(in srgb, var(--cc-accent) 8%, transparent);
     --cc-tooltip-bg:  #3d3b36;              /* lifted warm surface under white text */
-
-    /* Scroll-map: 0.45 coral already reads as a dim dot on charcoal */
-    --cc-dot-fade:    0.45;
-    --cc-track-color: var(--cc-border);
 
     --background-modifier-border-hover: #4a4942;
     --background-modifier-form-field:   #1c1b19;
@@ -1349,277 +1332,7 @@ button.mod-cta { font-weight: 600; }
 .modal.mod-settings .setting-item-description { font-size: calc(var(--font-ui-smaller) + 2px); }
 
 /* =====================================================================
-   9. SCROLL  —  progress bar + Claude Scroll Map companion
-   ===================================================================== */
-/* ---------------------------------------------------------------------
-   Scroll progress bar  (Style Settings → Editor → Scroll progress bar)
-   ---------------------------------------------------------------------
-   Pure CSS via scroll-driven animations (Chromium): the note's scroller
-   drives a named scroll timeline; a coral fill at the seam between the
-   title row and the note scales with scroll progress. Desktop: top of
-   the note, full editor width (resizes with the sidebars for free, since
-   it lives inside the leaf). Mobile: pinned to the bottom of the editor
-   area instead — there's no window chrome row to sit under.
-   The Claude Scroll Map companion plugin drops heading dots onto the
-   same strip (.cc-scroll-map, styled further below).
-   --------------------------------------------------------------------- */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"] {
-    timeline-scope: --cc-note-scroll;
-}
-/* Only the visible mode's scroller has a box, so exactly one element
-   provides the timeline at any moment (duplicates would void the name) */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"]
-    .markdown-source-view.mod-cm6 .cm-scroller,
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"]
-    .markdown-preview-view {
-    scroll-timeline: --cc-note-scroll block;
-}
-/* The note box anchors the bar AND the scroll map, so this holds with the
-   bar toggled off too: a static .view-content hands the map to
-   .workspace-leaf-content, and the markers ride up onto the view header. */
-body .workspace-leaf-content[data-type="markdown"] .view-content {
-    position: relative;
-    /* let centered markers straddle the line without clipping.
-       min-height: 0 is required with overflow:visible — it flips the
-       flex item's automatic minimum to content-size, which would
-       otherwise squeeze the sibling .view-header. */
-    overflow: visible;
-    min-height: 0;
-}
-/* The line runs along y = 5.5px — track, fill and markers all center on
-   it, metro-map style. */
-/* Track — doubles as the instrument's backdrop: a band of note
-   background fading downward masks any scrolled text passing under the
-   markers, with the 3px track line painted on top of it. */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"] .view-content::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 15px;
-    background:
-        linear-gradient(var(--cc-track-color, var(--cc-border)), var(--cc-track-color, var(--cc-border)))
-            0 4px / 100% 3px no-repeat,
-        linear-gradient(to bottom, var(--cc-bg) 60%, transparent);
-    z-index: 8;
-    pointer-events: none;
-    transition: height var(--cc-motion);
-}
-/* Fill */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"] .view-content::after {
-    content: "";
-    position: absolute;
-    top: 4px; left: 0;
-    width: 100%; height: 3px;
-    border-radius: 2px;
-    background: var(--cc-accent);
-    transform: scaleX(0);           /* short notes with no scroll: empty */
-    transform-origin: 0 50%;
-    z-index: 9;
-    pointer-events: none;
-    animation: cc-scroll-progress-fill linear both;
-    animation-timeline: --cc-note-scroll;
-    transition: height var(--cc-motion), top var(--cc-motion);
-}
-/* Hovering the scroll-map strip thickens the line, still centered.
-   The .cc-map-hover class is toggled by the companion plugin on strip
-   enter/leave — cheaper than :has(:hover), which re-evaluates on every
-   pointer move. */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"]
-    .view-content.cc-map-hover::before {
-    height: 27px;
-    background:
-        linear-gradient(var(--cc-track-color, var(--cc-border)), var(--cc-track-color, var(--cc-border)))
-            0 3px / 100% 5px no-repeat,
-        linear-gradient(to bottom, var(--cc-bg) 60%, transparent);
-}
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"]
-    .view-content.cc-map-hover::after {
-    top: 3px;
-    height: 5px;
-}
-/* The leading edge tracks DOCUMENT position, not raw scroll progress: it
-   scales to --cc-fill-max (= range/scrollHeight, set per-view by the
-   companion plugin) so progress×fillMax = scrollTop/scrollHeight. That keeps
-   the edge aligned with the heading dots (which sit in document space) — the
-   line reaches a dot exactly as the dot fills, neither racing ahead nor
-   trailing. The final 5% then snaps to a full bar so the very bottom of the
-   note still reads as 100% (the last screenful has no scroll range of its
-   own to map). Falls back to a plain 0→100% fill when --cc-fill-max is
-   unset (short/reading-mode notes, or any other theme's markup). */
-@keyframes cc-scroll-progress-fill {
-    from { transform: scaleX(0); }
-    95%  { transform: scaleX(calc(var(--cc-fill-max, 1) * 0.95)); }
-    to   { transform: scaleX(1); }
-}
-/* Mobile: bottom of the visible editor area, a touch thicker. The
-   companion's half-cut markers ride this bar too (see below). */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .workspace-leaf-content[data-type="markdown"] .view-content::before,
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .workspace-leaf-content[data-type="markdown"] .view-content::after {
-    top: auto; bottom: 0;
-    height: 4px;
-}
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .workspace-leaf-content[data-type="markdown"] .view-content::before {
-    /* like desktop's band: bg fading upward masks text passing under the
-       markers, with the 4px track painted at the bottom of it */
-    height: 18px;
-    background:
-        linear-gradient(var(--cc-track-color), var(--cc-track-color))
-            0 100% / 100% 4px no-repeat,
-        linear-gradient(to top, var(--cc-bg) 40%, transparent);
-}
-
-/* --- Claude Scroll Map (companion plugin) — heading dots on the bar ---
-   The plugin renders .cc-scroll-map > .cc-scroll-dot[data-level] into
-   each note and handles positioning/clicks; all cosmetics live here. */
-body .cc-scroll-map {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 12px;                    /* hover zone for the strip */
-    z-index: 10;
-    transition: height var(--cc-motion);
-    /* the plugin builds the strip a beat after the note opens — ease
-       it in rather than popping it onto a page that is already there */
-    animation: cc-fade-in 240ms ease both;
-}
-@keyframes cc-fade-in { from { opacity: 0; } }
-/* With the progress bar on, the theme's track pseudo paints the backdrop
-   band — a bg on the map would sit above the bar and hide it. With the
-   bar toggled off, the plugin's own gradient band stays so markers never
-   float naked over note text; the strip still sits at the top of the
-   note (the .view-content anchor above holds either way). */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)) .cc-scroll-map { background: none; }
-body .cc-scroll-map:hover { height: 24px; }   /* roomier target while aiming */
-/* Mobile: markers ride the theme's BOTTOM progress bar, cut at their
-   middle — the map bottom-docks over the bar and overflow-hidden slices
-   every marker at the screen edge. Purely visual: no tap-to-jump, no
-   hover (pointer-events off). Without the progress bar toggle there is
-   no bar to ride, so the map stays hidden. */
-body.is-mobile .cc-scroll-map { display: none; }
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .cc-scroll-map {
-    display: block;
-    top: auto;
-    bottom: 0;
-    height: 14px;
-    overflow: hidden;      /* the cut: bottom half never renders */
-    background: none;
-    pointer-events: none;
-}
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .cc-scroll-map .cc-scroll-dot {
-    top: 100%;                        /* equator on the clip edge: true half */
-    pointer-events: none;
-    cursor: default;
-}
-/* mobile sizes: a touch bigger than desktop — only the top half shows */
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .cc-scroll-map .cc-scroll-dot                  { width: 9px;  height: 9px; }
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .cc-scroll-map .cc-scroll-dot[data-level="1"]  { width: 20px; height: 20px; }
-body:is(.cc-scroll-progress, :not(.css-settings-manager)).is-mobile .cc-scroll-map .cc-scroll-dot[data-level="3"]  { width: 7px;  height: 7px; }
-/* Headings as brand marks: the Claude starburst for H1 landmarks,
-   soft coral circles for H2/H3. Every marker is full coral once read;
-   unread markers are the same coral mixed toward the note background —
-   OPAQUE on purpose, so the progress line never shows through. Each
-   marker punches a gap in the line (halo ring / backing disc): the line
-   never touches a marker in any state. */
-/* Markers start FADED and turn full coral the moment the progress line
-   reaches them — the same scroll timeline as the fill, with a per-marker
-   animation-range at the marker's own position (--cc-dot-frac, set by
-   the plugin). The element itself is an opaque note-bg disc (that disc
-   is the gap in the line); the coral lives on ::before. */
-body .cc-scroll-map .cc-scroll-dot {
-    position: absolute;
-    top: 5.5px;                       /* the line's center */
-    /* --cc-mag: dock-style fisheye magnification, set by the plugin on
-       strip mousemove; size changes stay centered */
-    transform: translate(-50%, -50%) scale(var(--cc-mag, 1));
-    width: 7px; height: 7px;          /* H2 default */
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    --cc-dot-color: var(--cc-accent);
-    background: var(--cc-bg);
-    box-shadow: 0 0 0 2px var(--cc-bg);  /* halo ring widens the gap */
-    cursor: pointer;
-    transition: height var(--cc-motion), width var(--cc-motion),
-        transform 60ms ease-out;
-}
-/* The fade is OPACITY, not a color-mix: Chromium's scroll-driven color
-   interpolation miscomputes between color-mix() and hex endpoints (the
-   fill came out neon yellow); opacity is numeric and safe. 45% coral
-   over the opaque bg disc looks identical to a 45% mix toward bg. */
-body .cc-scroll-map .cc-scroll-dot::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--cc-dot-color);
-    opacity: var(--cc-dot-fade, 0.45);
-    animation: cc-scroll-dot-pass linear both;
-    animation-timeline: --cc-note-scroll;
-    animation-range:
-        calc(var(--cc-dot-frac, 0) * 100%)
-        calc(var(--cc-dot-frac, 0) * 100% + 0.5%);
-}
-@keyframes cc-scroll-dot-pass {
-    to { opacity: 1; }
-}
-/* H1: the Claude starburst — ::before trades its disc for an SVG mask.
-   Masks clip box-shadow, so the element disc alone provides the gap. */
-body .cc-scroll-map .cc-scroll-dot[data-level="1"] {
-    width: 16px; height: 16px;
-    border-radius: 50%;   /* explicit: outranks plugin baseline level rule */
-    background: var(--cc-bg);
-    box-shadow: none;
-}
-body .cc-scroll-map .cc-scroll-dot[data-level="1"]::before {
-    inset: 2px;
-    border-radius: 0;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 0L10 0M0 0L6.7 4.4M0 0L3.9 8.7M0 0L-1.3 7.9M0 0L-6.7 7.4M0 0L-8.2 2.2M0 0L-9 -2.9M0 0L-5 -6.2M0 0L-1.1 -10M0 0L3.9 -7.6M0 0L7.8 -4.5' stroke='black' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 0L10 0M0 0L6.7 4.4M0 0L3.9 8.7M0 0L-1.3 7.9M0 0L-6.7 7.4M0 0L-8.2 2.2M0 0L-9 -2.9M0 0L-5 -6.2M0 0L-1.1 -10M0 0L3.9 -7.6M0 0L7.8 -4.5' stroke='black' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-body .cc-scroll-map .cc-scroll-dot[data-level="3"] {
-    width: 6px; height: 6px;
-    border-radius: 50%;   /* explicit: outranks plugin baseline level rule */
-    background: var(--cc-bg);
-}
-/* Hovering the strip: uniform growth — circles can't stretch tall like
-   the old blocks; the fisheye handles crowding where you're aiming */
-body .cc-scroll-map:hover .cc-scroll-dot                   { width: 9px;  height: 9px; }
-body .cc-scroll-map:hover .cc-scroll-dot[data-level="1"]  { width: 20px; height: 20px; }
-body .cc-scroll-map:hover .cc-scroll-dot[data-level="3"]  { width: 8px;  height: 8px; }
-/* !important: the pass animation's fill mode owns `opacity` in the
-   cascade, so the highlight has to outrank it */
-body .cc-scroll-map .cc-scroll-dot:hover::before,
-body .cc-scroll-map .cc-scroll-dot.cc-hovered::before {
-    background: var(--cc-accent-bright, var(--cc-accent)) !important;
-    opacity: 1 !important;
-}
-/* Heading-name tooltip — 60% of body text size, tracks the tick height */
-body .cc-scroll-map .cc-scroll-dot::after {
-    content: attr(data-label);
-    position: absolute;
-    top: calc(100% + 5px);
-    left: 50%;
-    /* counter-scale so the fisheye doesn't zoom the tooltip text */
-    transform: translateX(-50%) scale(calc(1 / var(--cc-mag, 1)));
-    transform-origin: 50% 0;
-    display: none;
-    max-width: 32ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: calc(var(--font-text-size, 16px) * 0.6);
-    line-height: 1.4;
-    font-weight: 500;
-    color: var(--text-normal);
-    background: var(--cc-bg-alt);
-    border: 1px solid var(--cc-border);
-    border-radius: 6px;
-    padding: 2px 8px;
-    box-shadow: var(--shadow-s, 0 2px 8px rgb(0 0 0 / 0.15));
-}
-body .cc-scroll-map .cc-scroll-dot:hover::after, body .cc-scroll-map .cc-scroll-dot.cc-hovered::after { display: block; }
-
-/* =====================================================================
-   10. REDUCED MOTION  —  honour the OS "reduce motion" setting
+   9. REDUCED MOTION  —  honour the OS "reduce motion" setting
    ---------------------------------------------------------------------
    When the user has asked their system to minimise motion, collapse all
    transitions/animations to near-instant. Duration stays > 0 so any
@@ -1631,12 +1344,5 @@ body .cc-scroll-map .cc-scroll-dot:hover::after, body .cc-scroll-map .cc-scroll-
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
-    }
-    /* The scroll progress fill and the marker fill-in are scroll-linked,
-       not autonomous motion — a forced time duration would pin them at
-       100%. Restore the timeline mapping. */
-    body:is(.cc-scroll-progress, :not(.css-settings-manager)) .workspace-leaf-content[data-type="markdown"] .view-content::after,
-    body .cc-scroll-map .cc-scroll-dot::before {
-        animation-duration: auto !important;
     }
 }

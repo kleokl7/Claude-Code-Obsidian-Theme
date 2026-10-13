@@ -1,7 +1,6 @@
 # Claude Code Orange — notes for agents
 
-An Obsidian theme (`theme.css`, one file, no build step) plus the Claude
-Scroll Map companion plugin (`companion/claude-scroll-map`). Public repo:
+An Obsidian theme (`theme.css`, one file, no build step). Public repo:
 personal paths never go in committed files — local vault paths live in
 `.dev-vaults` (git-ignored).
 
@@ -9,9 +8,9 @@ personal paths never go in committed files — local vault paths live in
 
 | Command | What it does |
 | --- | --- |
-| `./scripts/check.sh` | Static checks: JSON files, `versions.json` entry, `theme.css` braces / nested comments / banners vs Contents, plugin syntax. Run after any scripted edit. |
-| `./scripts/dev-deploy.sh` | Copy theme + companion into the vaults in `.dev-vaults`, reload them in the running app, print `dev:errors`. `--check` only compares. |
-| `./scripts/live-check.sh` | Render `tests/fixtures` in the isolated `test-vault/` window and check marker spread/fill, markers with the bar off, the mobile bar, Tasks-plugin task states, unresolved links and console errors; screenshots of every scheme × view × platform. `--no-shots`, `--no-deploy`. |
+| `./scripts/check.sh` | Static checks: JSON files, `versions.json` entry, `theme.css` braces / nested comments / banners vs Contents. Run after any scripted edit. |
+| `./scripts/dev-deploy.sh` | Copy the theme into the vaults in `.dev-vaults`, reload them in the running app, print `dev:errors`. `--check` only compares. |
+| `./scripts/live-check.sh` | Render `tests/fixtures` in the isolated `test-vault/` window and check Style Settings defaults, Tasks-plugin task states, unresolved links and console errors; screenshots of every scheme × view × platform. `--no-shots`, `--no-deploy`. |
 | `./scripts/readme-shots.sh` | Regenerate the README / storefront images from the demo fixtures. |
 | `./tests/release.test.sh` | `release.sh` against a fake `gh` and a local bare remote. |
 | `./release.sh --verify <ver>` | Read-only: does a GitHub release have all three files? |
@@ -25,21 +24,18 @@ personal paths never go in committed files — local vault paths live in
 - After an edit: `check.sh` → `dev-deploy.sh` → `live-check.sh` → look at
   the screenshots.
 - Commit, push and release only when the owner asks. A release needs the
-  `manifest.json` version bumped and a matching `versions.json` entry;
-  companion changes bump `companion/claude-scroll-map/manifest.json` (the
-  companion is not released on GitHub — users install it with
-  `scripts/install-scroll-map.sh`).
+  `manifest.json` version bumped and a matching `versions.json` entry.
 - A behavior change is not done until its docs match: README text and
   images, the "Shipped" notes in `docs/implementation-roadmap.md`, and the
   section comments in `theme.css`.
 
 ## Known traps
 
-- The companion's baseline `.cc-scroll-map .cc-scroll-dot[data-level=…]`
-  rules outrank the theme's base `body .cc-scroll-map .cc-scroll-dot` rule,
-  so per-level theme rules must restate `border-radius` and `background`.
+- The scroll progress bar and the Claude Scroll Map companion were removed
+  on purpose (2026-10-13): the row kept breaking. Don't bring them back
+  without the owner asking.
 - Chromium's scroll-driven animations miscompute color interpolation
-  between `color-mix()` and hex endpoints (the fill came out neon yellow):
+  between `color-mix()` and hex endpoints (a fill came out neon yellow):
   animate `opacity` instead.
 - Style Settings `class-toggle`s reach `body` only while Style Settings
   runs. A toggle with `default: true` must be written as
@@ -77,8 +73,8 @@ by hand.
   There is no `theme:use-dark` command.
 - `app.emulateMobile(bool)` reloads the window: toggle it in its own call
   and wait ~8 s.
-- A window covered by another app stops rendering: scroll-driven
-  animations freeze, reading view renders nothing, timers crawl, CLI calls
+- A window covered by another app stops rendering: animations freeze,
+  reading view renders nothing, timers crawl, CLI calls
   time out. `require('@electron/remote').getCurrentWebContents()
   .setBackgroundThrottling(false)` keeps it live (live-check.js does this) —
   don't bring Obsidian to the front while the owner works elsewhere.

@@ -4,9 +4,8 @@
 # (release.sh calls it first) and after any scripted edit to theme.css.
 #
 # Checks:
-#   - manifest.json, versions.json and the companion manifest parse as JSON
+#   - manifest.json and versions.json parse as JSON
 #   - versions.json has "<manifest version>": "<manifest minAppVersion>"
-#   - the companion plugin's main.js parses (node --check)
 #   - theme.css: braces balance, no "/*" inside a comment (a garbled
 #     banner once slipped in this way), and the section banners match the
 #     Contents list at the top of the file
@@ -32,7 +31,7 @@ def bad(msg):
 
 # --- JSON files ---
 docs = {}
-for path in ("manifest.json", "versions.json", "companion/claude-scroll-map/manifest.json"):
+for path in ("manifest.json", "versions.json"):
     try:
         with open(path) as f:
             docs[path] = json.load(f)
@@ -105,16 +104,5 @@ if ok:
     print("✓ JSON, versions.json entry, theme.css structure")
 sys.exit(0 if ok else 1)
 PYEOF
-
-if command -v node >/dev/null 2>&1; then
-    if node --check companion/claude-scroll-map/main.js; then
-        echo "✓ companion main.js parses"
-    else
-        echo "✗ companion/claude-scroll-map/main.js does not parse" >&2
-        FAIL=1
-    fi
-else
-    echo "! node not found — skipped the main.js syntax check" >&2
-fi
 
 exit "$FAIL"
